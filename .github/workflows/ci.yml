@@ -31,3 +31,14 @@ jobs:
 
     - name: Build Production Bundle
       run: npm run build
+
+    - name: Setup Supabase CLI
+      uses: supabase/setup-cli@v1
+      with:
+        version: 2.104.0
+
+    - name: Check Database Migrations
+      run: |
+        supabase db push --dry-run --db-url "$SUPABASE_DB_URL"
+      env:
+        SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
