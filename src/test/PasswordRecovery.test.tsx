@@ -10,16 +10,6 @@ vi.mock('../contexts/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
-vi.mock('../lib/supabase', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        order: vi.fn().mockResolvedValue({ data: [], error: null }),
-      })),
-    })),
-  },
-}));
-
 function mockAuth(overrides: Partial<ReturnType<typeof AuthContext.useAuth>> = {}) {
   const defaults: ReturnType<typeof AuthContext.useAuth> = {
     user: null,
@@ -29,7 +19,7 @@ function mockAuth(overrides: Partial<ReturnType<typeof AuthContext.useAuth>> = {
     loading: false,
     isPasswordRecovery: false,
     signIn: vi.fn().mockResolvedValue({ error: null }),
-    signUp: vi.fn().mockResolvedValue({ error: null }),
+    refreshProfile: vi.fn().mockResolvedValue(undefined),
     signOut: vi.fn().mockResolvedValue(undefined),
     resetPasswordForEmail: vi.fn().mockResolvedValue({ error: null }),
     updatePassword: vi.fn().mockResolvedValue({ error: null }),
@@ -45,7 +35,7 @@ describe('Password Recovery Flow', () => {
     vi.clearAllMocks();
   });
 
-  it('shows Forgot password link on Login in Sign In mode and hides it in Create Account mode', () => {
+  it('shows Forgot password link on Login pointing to /forgot-password', () => {
     mockAuth();
     render(
       <MemoryRouter>
@@ -55,9 +45,6 @@ describe('Password Recovery Flow', () => {
 
     const forgotLink = screen.getByRole('link', { name: /forgot password\?/i });
     expect(forgotLink).toHaveAttribute('href', '/forgot-password');
-
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-    expect(screen.queryByRole('link', { name: /forgot password\?/i })).not.toBeInTheDocument();
   });
 
   it('submits email on ForgotPassword and shows confirmation', async () => {

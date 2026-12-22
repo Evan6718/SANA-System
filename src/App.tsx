@@ -62,7 +62,7 @@ export function SuperAdminRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function ProtectedRoutes() {
+export function ProtectedRoutes() {
   const { user, profile, loading, isPasswordRecovery } = useAuth();
 
   if (loading) {
